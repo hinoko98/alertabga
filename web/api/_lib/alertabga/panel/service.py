@@ -20,6 +20,8 @@ BOGOTA = timezone(timedelta(hours=-5))  # Colombia no tiene horario de verano
 WEEKDAYS = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 MAX_PAGE = 100
 MAX_MAP_POINTS = 5000
+HISTORICO = "HISTORICO_OFICIAL"  # 135.076 delitos reales 2010–2021 (datos.gov.co/75fz-q98y), solo lectura
+ORIGINS = {"app": {"$ne": HISTORICO}, "historico": HISTORICO}
 
 
 class NotFound(Exception):
@@ -64,6 +66,7 @@ class Filters:
     date_from: date | None = None
     date_to: date | None = None
     days: int | None = None
+    origin: str | None = None  # "app" (reportes de la app) | "historico" (registros oficiales) | None = todos
 
 
 def _utc(v: datetime | None) -> datetime | None:
@@ -93,6 +96,8 @@ class PanelService:
     # ================================================================== consultas
     def _query(self, f: Filters, actor: Actor) -> dict:
         q: dict[str, Any] = {}
+        if f.origin in ORIGINS:
+            q["source"] = ORIGINS[f.origin]
         if f.statuses:
             q["status"] = {"$in": f.statuses}
         if f.category_id:
@@ -123,21 +128,22 @@ class PanelService:
 
     @staticmethod
     def _row(d: dict) -> dict:
-        lon, lat = d["location"]["coordinates"]
+        lon, lat = (d.get("location") or {}).get("coordinates") or (None, None)
         return {
             "radicado": d["radicado"], "category": d.get("category_name", ""), "category_id": d.get("category_id"),
-            "status": d["status"], "priority": d.get("priority", "MEDIA"), "source": d.get("source"),
+            "status": d["status"], "priority": d.get("priority"), "source": d.get("source"),
             "received_at": _iso(d["received_at"]), "occurred_at": _iso(d.get("occurred_at")),
             "address_text": d.get("address_text"), "lat": lat, "lon": lon,
             "assigned_to": d.get("assigned_to"), "assigned_name": d.get("assigned_name"),
             "out_of_scope": bool(d.get("out_of_scope")), "demo": bool(d.get("demo")),
+            "historical": d.get("source") == HISTORICO,
         }
 
     def list_incidents(self, f: Filters, actor: Actor, page: int = 1, page_size: int = 25) -> dict:
         page_size = max(1, min(page_size, MAX_PAGE))
         page = max(1, page)
         q = self._query(f, actor)
-        total = self.db.incidents.count_documents(q)
+        total = self.db.incidents.count_documents(q) if q else self.db.incidents.estimated_document_count()
         cur = (self.db.incidents.find(q).sort([("received_at", -1), ("radicado", -1)])
                .skip((page - 1) * page_size).limit(page_size))
         return {"items": [self._row(d) for d in cur], "total": total, "page": page, "page_size": page_size}
@@ -146,6 +152,13 @@ class PanelService:
         d = self.db.incidents.find_one({"radicado": radicado})
         if not d:
             raise NotFound()
+        return d
+
+    def _editable(self, radicado: str) -> dict:
+        """Incidente que se puede gestionar: los registros históricos oficiales son de solo lectura."""
+        d = self._incident(radicado)
+        if d.get("source") == HISTORICO:
+            raise Forbidden()
         return d
 
     def _actor_name(self, actor_id: str | None, incident: dict) -> str:
@@ -163,6 +176,8 @@ class PanelService:
         return {"type": "CUENTA", "full_name": c.get("full_name"), "email": c.get("email"), "phone": c.get("phone")}
 
     def _permissions(self, d: dict, actor: Actor) -> dict:
+        if d.get("source") == HISTORICO:
+            return {"transitions": [], "can_take": False, "can_assign": False, "can_manage": False}
         return {
             "transitions": wf.allowed_transitions(actor.role, actor.id, d),
             "can_take": wf.can_take(actor.role, d),
@@ -193,6 +208,7 @@ class PanelService:
             "first_response_at": _iso(d.get("first_response_at")), "closed_at": _iso(d.get("closed_at")),
             "reporter": self._reporter(d), "evidence": evidence, "history": history,
             "permissions": self._permissions(d, actor),
+            "historico": d.get("historico") if d.get("source") == HISTORICO else None,
         }
 
     # ================================================================== acciones
@@ -220,7 +236,7 @@ class PanelService:
 
     def change_status(self, radicado: str, actor: Actor, new: str, public_message: str | None = None,
                       internal_note: str | None = None) -> dict:
-        d = self._incident(radicado)
+        d = self._editable(radicado)
         old = d["status"]
         if new not in wf.STATUSES:
             raise InvalidData("Estado no válido")
@@ -262,7 +278,7 @@ class PanelService:
         return {"status": new, "assigned_to": staff["id"], "assigned_name": staff.get("full_name")}
 
     def take(self, radicado: str, actor: Actor) -> dict:
-        d = self._incident(radicado)
+        d = self._editable(radicado)
         if d.get("assigned_to"):
             raise Conflict("El reporte ya está asignado")
         if not wf.can_take(actor.role, d):
@@ -272,7 +288,7 @@ class PanelService:
     def assign(self, radicado: str, actor: Actor, staff_id: str) -> dict:
         if not wf.is_manager(actor.role):
             raise Forbidden()
-        d = self._incident(radicado)
+        d = self._editable(radicado)
         if d["status"] in wf.CLOSED_STATUSES:
             raise Conflict("Reabra el reporte antes de asignarlo")
         staff = self.directory.get(staff_id)
@@ -281,7 +297,7 @@ class PanelService:
         return self._assign(d, actor, staff, "ASIGNAR_INCIDENTE")
 
     def add_note(self, radicado: str, actor: Actor, text: str, public: bool) -> dict:
-        d = self._incident(radicado)
+        d = self._editable(radicado)
         self._require_manage(d, actor)
         action = "MENSAJE_CIUDADANO" if public else "NOTA_INTERNA"
         self._history(d, actor, action, note=text.strip(), internal=not public)
@@ -289,7 +305,7 @@ class PanelService:
         return {"action": action}
 
     def set_priority(self, radicado: str, actor: Actor, priority: str) -> dict:
-        d = self._incident(radicado)
+        d = self._editable(radicado)
         self._require_manage(d, actor)
         if priority not in wf.PRIORITIES:
             raise InvalidData("Prioridad no válida")
@@ -311,7 +327,7 @@ class PanelService:
         per_day = Counter(_local_day(d["received_at"]) for d in recent_docs)
         responses = [(_utc(d["first_response_at"]) - _utc(d["received_at"])).total_seconds() / 60  # type: ignore[operator]
                      for d in recent_docs if d.get("first_response_at")]
-        latest = self.db.incidents.find().sort([("received_at", -1), ("radicado", -1)]).limit(8)
+        latest = self.db.incidents.find({"source": {"$ne": HISTORICO}}).sort([("received_at", -1), ("radicado", -1)]).limit(8)
         return {
             "open_total": sum(by_status.values()),
             "by_status": {s: by_status.get(s, 0) for s in wf.OPEN_STATUSES},
@@ -324,45 +340,81 @@ class PanelService:
                                    Counter(d.get("category_name", "") for d in recent_docs).most_common(6)],
             "avg_first_response_min": round(sum(responses) / len(responses), 1) if responses else None,
             "recent": [self._row(d) for d in latest],
+            "historical_total": self.db.incidents.count_documents({"source": HISTORICO}),
             "generated_at": now.isoformat(),
         }
 
-    def stats(self, days: int) -> dict:
-        since = _now() - timedelta(days=days)
-        docs = list(self.db.incidents.find({"received_at": {"$gte": since}}))
+    def stats(self, days: int, origin: str | None = "app") -> dict:
+        """`days` = 0 → todo el periodo. Si el rango supera ~13 meses la serie se agrupa por mes."""
+        q: dict[str, Any] = {}
+        if origin in ORIGINS:
+            q["source"] = ORIGINS[origin]
+        if days:
+            q["received_at"] = {"$gte": _now() - timedelta(days=days)}
+        fields = {"received_at": 1, "status": 1, "category_name": 1, "priority": 1, "source": 1, "out_of_scope": 1,
+                  "first_response_at": 1, "closed_at": 1, "hora_conocida": 1, "historico.comuna": 1,
+                  "historico.armas_medios": 1, "historico.genero": 1}
+        docs = list(self.db.incidents.find(q, fields))
         local = [_utc(d["received_at"]).astimezone(BOGOTA) for d in docs]  # type: ignore[union-attr]
         hours_resp = [(_utc(d["first_response_at"]) - _utc(d["received_at"])).total_seconds() / 3600  # type: ignore[operator]
                       for d in docs if d.get("first_response_at")]
         hours_close = [(_utc(d["closed_at"]) - _utc(d["received_at"])).total_seconds() / 3600  # type: ignore[operator]
                        for d in docs if d.get("closed_at")]
-        start = _local_day(since)
-        per_day = Counter(t.date() for t in local)
-        n_days = (_local_day(_now()) - start).days + 1
-        by_hour = Counter(t.hour for t in local)
+        today = _local_day(_now())
+        start = _local_day(_now() - timedelta(days=days)) if days else (min(t.date() for t in local) if local else today)
+        n_days = (today - start).days + 1
+        if n_days > 400:
+            per = Counter(f"{t.year:04d}-{t.month:02d}" for t in local)
+            keys, y, m = [], start.year, start.month
+            while (y, m) <= (today.year, today.month):
+                keys.append(f"{y:04d}-{m:02d}")
+                y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+            series = [{"date": k, "count": per.get(k, 0)} for k in keys]
+            # se recorta la cola vacía (p. ej. el histórico termina en 2021)
+            while len(series) > 1 and series[-1]["count"] == 0:
+                series.pop()
+            granularity = "month"
+        else:
+            per_day = Counter(t.date() for t in local)
+            series = [{"date": (start + timedelta(days=i)).isoformat(),
+                       "count": per_day.get(start + timedelta(days=i), 0)} for i in range(n_days)]
+            granularity = "day"
+        with_hour = [t for t, d in zip(local, docs, strict=True) if d.get("hora_conocida", True)]
+        by_hour = Counter(t.hour for t in with_hour)
         by_wd = Counter(t.weekday() for t in local)
+        hist = [d.get("historico") or {} for d in docs if d.get("source") == HISTORICO]
 
         def stat(values: list[float]) -> dict:
             return {"avg": round(sum(values) / len(values), 2), "median": round(median(values), 2), "n": len(values)} \
                 if values else {"avg": None, "median": None, "n": 0}
 
+        def top(values: Any, n: int = 12) -> list[dict]:
+            return [{"key": k, "count": v} for k, v in Counter(values).most_common(n)]
+
         return {
-            "days": days, "total": len(docs),
-            "by_status": [{"key": k, "count": v} for k, v in Counter(d["status"] for d in docs).most_common()],
-            "by_category": [{"key": k, "count": v} for k, v in
-                            Counter(d.get("category_name", "") for d in docs).most_common()],
-            "by_priority": [{"key": k, "count": v} for k, v in Counter(d.get("priority", "MEDIA") for d in docs).most_common()],
+            "days": days, "origin": origin, "total": len(docs), "granularity": granularity,
+            "by_status": top((d["status"] for d in docs), 10),
+            "by_category": top((d.get("category_name", "") for d in docs), 15),
+            "by_priority": top((d["priority"] for d in docs if d.get("priority")), 4),
             "by_source": dict(Counter(d.get("source", "") for d in docs)),
-            "by_day": [{"date": (start + timedelta(days=i)).isoformat(), "count": per_day.get(start + timedelta(days=i), 0)}
-                       for i in range(n_days)],
+            "by_day": series,
             "by_hour": [{"key": h, "count": by_hour.get(h, 0)} for h in range(24)],
+            "hours_known": len(with_hour),
             "by_weekday": [{"key": WEEKDAYS[i], "count": by_wd.get(i, 0)} for i in range(7)],
             "first_response_hours": stat(hours_resp),
             "resolution_hours": stat(hours_close),
             "out_of_scope": sum(1 for d in docs if d.get("out_of_scope")),
+            "historical": {
+                "total": len(hist),
+                "by_comuna": top(h.get("comuna") or "SIN INFORMACION" for h in hist),
+                "by_weapon": top(h.get("armas_medios") or "SIN INFORMACION" for h in hist),
+                "by_gender": top(h.get("genero") or "SIN INFORMACION" for h in hist),
+            } if hist else None,
         }
 
     def map_points(self, f: Filters, actor: Actor) -> dict:
-        cur = self.db.incidents.find(self._query(f, actor)).sort("received_at", -1).limit(MAX_MAP_POINTS)
+        q = {**self._query(f, actor), "location": {"$ne": None}}
+        cur = self.db.incidents.find(q).sort("received_at", -1).limit(MAX_MAP_POINTS)
         pts = []
         for d in cur:
             r = self._row(d)

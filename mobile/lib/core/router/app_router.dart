@@ -11,6 +11,7 @@ import '../../features/home/home_shell.dart';
 import '../../features/report/data/report_repository.dart';
 import '../../features/report/presentation/confirmation_screen.dart';
 import '../../features/report/presentation/report_flow_screen.dart';
+import '../../features/settings/server_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/system/system_status_screen.dart';
 import '../../features/tracking/presentation/track_lookup_screen.dart';
@@ -30,8 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(sessionStoreProvider);
   final router = GoRouter(
     refreshListenable: session,
-    redirect: (context, state) =>
-        authRedirect(path: state.matchedLocation, signedIn: session.signedIn),
+    redirect: (context, state) => authRedirect(path: state.matchedLocation, signedIn: session.signedIn),
     routes: [
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
@@ -43,16 +43,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Sin sesión siempre es anónimo, aunque se pida lo contrario.
         builder: (_, s) => ReportFlowScreen(anonymous: !session.signedIn || s.extra != false),
       ),
-      GoRoute(path: '/report/done', builder: (_, s) => ConfirmationScreen(result: s.extra! as SubmitResult)),
+      GoRoute(
+        path: '/report/done',
+        builder: (_, s) => ConfirmationScreen(result: s.extra! as SubmitResult),
+      ),
       GoRoute(path: '/track', builder: (_, _) => const TrackLookupScreen()),
-      GoRoute(path: '/track/view', builder: (_, s) {
-        final (radicado, token) = s.extra! as (String, String);
-        return TrackingScreen.anonymous(radicado: radicado, token: token);
-      }),
-      GoRoute(path: '/reports/:radicado', builder: (_, s) => TrackingScreen.own(radicado: s.pathParameters['radicado']!)),
+      GoRoute(
+        path: '/track/view',
+        builder: (_, s) {
+          final (radicado, token) = s.extra! as (String, String);
+          return TrackingScreen.anonymous(radicado: radicado, token: token);
+        },
+      ),
+      GoRoute(
+        path: '/reports/:radicado',
+        builder: (_, s) => TrackingScreen.own(radicado: s.pathParameters['radicado']!),
+      ),
       GoRoute(path: '/emergency', builder: (_, _) => const EmergencyScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/system', builder: (_, _) => const SystemStatusScreen()),
+      GoRoute(path: '/server', builder: (_, _) => const ServerScreen()),
     ],
   );
   ref.onDispose(router.dispose);

@@ -51,10 +51,10 @@ class SavedAnonymousReport {
   Map<String, dynamic> toJson() => {'radicado': radicado, 'token': token, 'created_at': createdAt.toIso8601String()};
 
   factory SavedAnonymousReport.fromJson(Map<String, dynamic> j) => SavedAnonymousReport(
-        radicado: j['radicado'] as String,
-        token: j['token'] as String,
-        createdAt: DateTime.parse(j['created_at'] as String),
-      );
+    radicado: j['radicado'] as String,
+    token: j['token'] as String,
+    createdAt: DateTime.parse(j['created_at'] as String),
+  );
 }
 
 class AnonymousReportsStore {
@@ -87,8 +87,10 @@ class AnonymousReportsStore {
   Future<void> clear() => _kv.delete(_key);
 }
 
-final anonymousReportsStoreProvider =
-    Provider<AnonymousReportsStore>((ref) => AnonymousReportsStore(ref.watch(keyValueStoreProvider)));
+final anonymousReportsStoreProvider = Provider<AnonymousReportsStore>(
+  (ref) => AnonymousReportsStore(ref.watch(keyValueStoreProvider)),
+);
 
 final savedAnonymousReportsProvider = FutureProvider.autoDispose<List<SavedAnonymousReport>>(
-    (ref) => ref.watch(anonymousReportsStoreProvider).list());
+  (ref) => ref.watch(anonymousReportsStoreProvider).list(),
+);

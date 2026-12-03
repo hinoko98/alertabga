@@ -79,7 +79,9 @@ class ErrorBox extends StatelessWidget {
         children: [
           const Icon(Icons.error_outline, color: BrandColors.danger, semanticLabel: 'Error'),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(color: Color(0xFF7F1D1D)))),
+          Expanded(
+            child: Text(message, style: const TextStyle(color: Color(0xFF7F1D1D))),
+          ),
         ],
       ),
     );
@@ -102,7 +104,9 @@ class InfoBox extends StatelessWidget {
         children: [
           Icon(icon, color: const Color(0xFF0E7490)),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(color: Color(0xFF164E63)))),
+          Expanded(
+            child: Text(message, style: const TextStyle(color: Color(0xFF164E63))),
+          ),
         ],
       ),
     );

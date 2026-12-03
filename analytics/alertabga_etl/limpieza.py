@@ -84,3 +84,46 @@ def limpiar_oficial(df: DataFrame) -> DataFrame:
         F.col("a_o_num").cast("int").alias("anio"),
         F.col("mes_num").cast("int").alias("mes"),
     ).where(F.col("anio").isNotNull() & F.col("mes").isNotNull())
+
+
+def _en_ambito(lat: Column, lon: Column) -> Column:
+    return (lat.isNotNull() & lon.isNotNull() & lat.between(BBOX["min_lat"], BBOX["max_lat"])
+            & lon.between(BBOX["min_lon"], BBOX["max_lon"]))
+
+
+def limpiar_historico_incidentes(df: DataFrame) -> DataFrame:
+    """Las 135.076 filas con TODAS sus columnas, para cargarlas como incidentes históricos del panel.
+
+    No descarta filas: si las coordenadas no son válidas se intenta con latitud/longitud intercambiadas
+    (error frecuente en la fuente) y, si tampoco, el registro queda sin ubicación (`calidad_ubicacion` =
+    SIN_UBICACION) conservando el texto original.
+    """
+    lat, lon = _coord_expr("latitud", 1), _coord_expr("longitud", 2)
+    lat_sw, lon_sw = _coord_expr("longitud", 1), _coord_expr("latitud", 2)
+    directo, invertido = _en_ambito(lat, lon), _en_ambito(lat_sw, lon_sw)
+    return df.select(
+        F.col("orden").cast("long").alias("orden"),
+        _texto("armas_medios").alias("armas_medios"),
+        _texto("barrios_hecho").alias("barrio"),
+        _texto("zona").alias("zona"),
+        _sin_prefijo("nom_comuna").alias("comuna"),
+        _numero_inicial("nom_comuna").alias("num_comuna"),
+        F.col("ano").cast("int").alias("anio"),
+        _numero_inicial("mes").alias("mes"),
+        F.col("dia").cast("int").alias("dia"),
+        _sin_prefijo("dia_semana").alias("dia_semana"),
+        _texto("descripcion_conducta").alias("descripcion_conducta"),
+        _texto("conducta").alias("conducta"),
+        _texto("clasificaciones_delito").alias("clasificacion"),
+        _sin_prefijo("curso_de_vida").alias("curso_de_vida"),
+        _texto("estado_civil_persona").alias("estado_civil"),
+        _texto("genero").alias("genero"),
+        _texto("movil_agresor").alias("movil_agresor"),
+        _texto("movil_victima").alias("movil_victima"),
+        F.col("latitud").alias("latitud_original"),
+        F.col("longitud").alias("longitud_original"),
+        F.when(directo, lat).when(invertido, lat_sw).alias("lat"),
+        F.when(directo, lon).when(invertido, lon_sw).alias("lon"),
+        F.when(directo, F.lit("ORIGINAL")).when(invertido, F.lit("INVERTIDA")).otherwise(F.lit("SIN_UBICACION"))
+        .alias("calidad_ubicacion"),
+    ).where(F.col("orden").isNotNull())

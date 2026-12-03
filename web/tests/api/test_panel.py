@@ -317,3 +317,66 @@ def test_exportar_csv_sin_datos_personales(api, db):
     fila = next(x for x in rows if x["radicado"] == "BGA-2026-000001")
     assert fila["descripcion"].startswith("'=")
     assert db.audit_logs.count_documents({"action": "EXPORTAR_INCIDENTES"}) == 1
+
+
+# ------------------------------------------------------------------ registros históricos oficiales
+def _historico(db, orden, *, year=2015, located=True):
+    at = datetime(year, 3, 10, 17, tzinfo=UTC)
+    db.incidents.insert_one({
+        "_id": f"hist-75fz-{orden}", "radicado": f"HIST-{year}-{orden:06d}", "source": "HISTORICO_OFICIAL",
+        "historical": True, "category_id": None, "category_name": "Hurto a personas",
+        "description": "Artículo 239. hurto personas", "occurred_at": at, "received_at": at, "updated_at": at,
+        "hora_conocida": False, "location": {"type": "Point", "coordinates": [-73.12, 7.12]} if located else None,
+        "status": "CERRADO", "priority": None, "verification_level": "REGISTRO_OFICIAL", "reporter_id": None,
+        "assigned_to": None, "assigned_name": None, "out_of_scope": not located,
+        "historico": {"orden": orden, "comuna": "CENTRO", "armas_medios": "SIN EMPLEO DE ARMAS", "genero": "FEMENINO",
+                      "fuente": "datos.gov.co/75fz-q98y"},
+    })
+
+
+@pytest.fixture
+def con_historico(db):
+    _historico(db, 1)
+    _historico(db, 2, year=2019, located=False)
+    return db
+
+
+def test_filtro_de_origen(api, con_historico):
+    app = api.get("/api/py/staff/incidents?origin=app", headers=as_(OP_A)).json()
+    hist_ = api.get("/api/py/staff/incidents?origin=historico", headers=as_(OP_A)).json()
+    todos = api.get("/api/py/staff/incidents", headers=as_(OP_A)).json()
+    assert app["total"] == 5 and hist_["total"] == 2 and todos["total"] == 7
+    assert all(r["historical"] for r in hist_["items"])
+    sin_ubicacion = next(r for r in hist_["items"] if r["radicado"] == "HIST-2019-000002")
+    assert sin_ubicacion["lat"] is None and sin_ubicacion["priority"] is None
+
+
+def test_historico_es_solo_lectura(api, con_historico):
+    d = api.get("/api/py/staff/incidents/HIST-2015-000001", headers=as_(ADMIN)).json()
+    assert d["historico"]["comuna"] == "CENTRO"
+    assert d["permissions"] == {"transitions": [], "can_take": False, "can_assign": False, "can_manage": False}
+    r = "/api/py/staff/incidents/HIST-2015-000001"
+    assert api.post(f"{r}/status", json={"status": "EN_REVISION", "public_message": "x"}, headers=as_(ADMIN)).status_code == 403
+    assert api.post(f"{r}/take", headers=as_(OP_A)).status_code == 403
+    assert api.post(f"{r}/notes", json={"text": "hola", "public": False}, headers=as_(ADMIN)).status_code == 403
+    assert api.post(f"{r}/priority", json={"priority": "ALTA"}, headers=as_(ADMIN)).status_code == 403
+
+
+def test_historico_no_altera_el_trabajo_operativo(api, con_historico):
+    s = api.get("/api/py/staff/summary", headers=as_(OP_A)).json()
+    assert s["open_total"] == 4 and s["historical_total"] == 2
+    assert not any(r["historical"] for r in s["recent"])
+    pts = api.get("/api/py/staff/map?origin=historico&days=7000", headers=as_(OP_A)).json()["points"]
+    assert [p["radicado"] for p in pts] == ["HIST-2015-000001"]  # el que no tiene ubicación no va al mapa
+
+
+def test_estadisticas_por_origen_y_todo_el_periodo(api, con_historico):
+    app = api.get("/api/py/staff/stats?days=30", headers=as_(SUPER)).json()
+    assert app["origin"] == "app" and app["historical"] is None
+    h = api.get("/api/py/staff/stats?days=0&origin=historico", headers=as_(SUPER)).json()
+    assert h["total"] == 2 and h["granularity"] == "month"
+    assert h["by_day"][0]["date"] == "2015-03" and h["by_day"][-1]["date"] == "2019-03"
+    assert h["hours_known"] == 0  # la fuente no trae hora: no cuenta en "hora del día"
+    assert h["historical"]["by_comuna"] == [{"key": "CENTRO", "count": 2}]
+    todos = api.get("/api/py/staff/stats?days=0&origin=todos", headers=as_(SUPER)).json()
+    assert todos["total"] == 7

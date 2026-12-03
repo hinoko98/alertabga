@@ -29,9 +29,12 @@ class TrackingScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(provider.future),
         child: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => ListView(padding: const EdgeInsets.all(16), children: [
-            ErrorBox(ApiError.from(e).isNotFound ? 'Radicado o código no válido.' : ApiError.from(e).message),
-          ]),
+          error: (e, _) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ErrorBox(ApiError.from(e).isNotFound ? 'Radicado o código no válido.' : ApiError.from(e).message),
+            ],
+          ),
           data: (d) => _DetailView(detail: d),
         ),
       ),
@@ -58,10 +61,14 @@ class _DetailView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Expanded(child: Text(d.category, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-                  StatusChip(d.status),
-                ]),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(d.category, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    ),
+                    StatusChip(d.status),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 Text(d.status.description, style: const TextStyle(color: BrandColors.slate500)),
                 const SizedBox(height: 16),
@@ -81,19 +88,24 @@ class _DetailView extends StatelessWidget {
                 _meta(Icons.event, 'Ocurrió: ${fmt.format(d.occurredAt.toLocal())}'),
                 _meta(Icons.inbox_outlined, 'Recibido: ${fmt.format(d.receivedAt.toLocal())}'),
                 if (d.addressText != null) _meta(Icons.place_outlined, d.addressText!),
-                _meta(Icons.photo_outlined, d.evidenceCount == 0 ? 'Sin fotos' : '${d.evidenceCount} foto(s) recibidas'),
+                _meta(
+                  Icons.photo_outlined,
+                  d.evidenceCount == 0 ? 'Sin fotos' : '${d.evidenceCount} foto(s) recibidas',
+                ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          const Text('Historial', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          const Spacer(),
-          const Icon(Icons.autorenew, size: 16, color: BrandColors.slate500),
-          const SizedBox(width: 4),
-          const Text('Se actualiza cada 30 s', style: TextStyle(color: BrandColors.slate500, fontSize: 12)),
-        ]),
+        Row(
+          children: [
+            const Text('Historial', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const Spacer(),
+            const Icon(Icons.autorenew, size: 16, color: BrandColors.slate500),
+            const SizedBox(width: 4),
+            const Text('Se actualiza cada 30 s', style: TextStyle(color: BrandColors.slate500, fontSize: 12)),
+          ],
+        ),
         const SizedBox(height: 12),
         StatusTimeline(entries: d.timeline),
       ],
@@ -101,11 +113,15 @@ class _DetailView extends StatelessWidget {
   }
 
   Widget _meta(IconData icon, String text) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(children: [
-          Icon(icon, size: 16, color: BrandColors.slate500),
-          const SizedBox(width: 6),
-          Expanded(child: Text(text, style: const TextStyle(color: BrandColors.slate500))),
-        ]),
-      );
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      children: [
+        Icon(icon, size: 16, color: BrandColors.slate500),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: BrandColors.slate500)),
+        ),
+      ],
+    ),
+  );
 }

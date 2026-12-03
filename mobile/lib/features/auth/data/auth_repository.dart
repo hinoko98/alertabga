@@ -13,8 +13,7 @@ class AuthRepository {
   final ApiClient _api;
   final SessionStore _session;
 
-  Future<void> signIn(String email, String password) async =>
-      _session.save(await _api.login(email.trim(), password));
+  Future<void> signIn(String email, String password) async => _session.save(await _api.login(email.trim(), password));
 
   Future<void> signUp({required String email, required String password, required String fullName}) async =>
       _session.save(await _api.register(email.trim(), password, fullName.trim()));
@@ -37,5 +36,6 @@ class AuthRepository {
   }
 }
 
-final authRepositoryProvider =
-    Provider<AuthRepository>((ref) => AuthRepository(ref.watch(apiClientProvider), ref.watch(sessionStoreProvider)));
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => AuthRepository(ref.watch(apiClientProvider), ref.watch(sessionStoreProvider)),
+);

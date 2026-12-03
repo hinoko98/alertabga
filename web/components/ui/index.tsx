@@ -56,8 +56,8 @@ export const StatusBadge = ({ status }: { status: Status }) => (
   <Chip color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</Chip>
 );
 
-export const PriorityBadge = ({ priority }: { priority: Priority }) => (
-  <Chip color={PRIORITY_COLOR[priority]}>{PRIORITY_LABEL[priority]}</Chip>
+export const PriorityBadge = ({ priority }: { priority: Priority | null }) => (
+  priority ? <Chip color={PRIORITY_COLOR[priority]}>{PRIORITY_LABEL[priority]}</Chip> : <span className="text-xs text-muted">—</span>
 );
 
 export function Skeleton({ className = "h-24" }: { className?: string }) {

@@ -70,7 +70,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _email,
-              decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.email_outlined)),
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                prefixIcon: Icon(Icons.email_outlined),
+              ),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: validateEmail,
@@ -90,11 +93,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               onChanged: (v) => setState(() => _accepted = v ?? false),
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Autorizo el tratamiento de mis datos personales para gestionar mis reportes (Ley 1581 de 2012).'),
+              title: const Text(
+                'Autorizo el tratamiento de mis datos personales para gestionar mis reportes (Ley 1581 de 2012).',
+              ),
             ),
             if (_error != null) ErrorBox(_error!),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const ButtonSpinner() : const Text('Crear cuenta')),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: _busy ? const ButtonSpinner() : const Text('Crear cuenta'),
+            ),
           ],
         ),
       ),

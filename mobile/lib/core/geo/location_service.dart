@@ -26,8 +26,10 @@ class LocationService {
 
   Future<GpsFix> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const LocationFailure('La ubicación del teléfono está apagada. Actívela o marque el lugar en el mapa.',
-          canOpenSettings: true);
+      throw const LocationFailure(
+        'La ubicación del teléfono está apagada. Actívela o marque el lugar en el mapa.',
+        canOpenSettings: true,
+      );
     }
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
@@ -35,8 +37,10 @@ class LocationService {
       throw const LocationFailure('Sin permiso de ubicación. Puede marcar el lugar en el mapa.');
     }
     if (perm == LocationPermission.deniedForever) {
-      throw const LocationFailure('El permiso de ubicación está bloqueado. Habilítelo en Ajustes o marque el lugar en el mapa.',
-          canOpenSettings: true);
+      throw const LocationFailure(
+        'El permiso de ubicación está bloqueado. Habilítelo en Ajustes o marque el lugar en el mapa.',
+        canOpenSettings: true,
+      );
     }
     try {
       final p = await Geolocator.getCurrentPosition(

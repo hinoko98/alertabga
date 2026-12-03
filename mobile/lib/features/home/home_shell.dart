@@ -25,7 +25,11 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(
         title: Text(_titles[_tab]),
         actions: [
-          IconButton(tooltip: 'Configuración', icon: const Icon(Icons.settings_outlined), onPressed: () => context.push('/settings')),
+          IconButton(
+            tooltip: 'Configuración',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
         ],
       ),
       body: IndexedStack(
@@ -41,7 +45,11 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Inicio'),
-          NavigationDestination(icon: Icon(Icons.list_alt_outlined), selectedIcon: Icon(Icons.list_alt), label: 'Mis reportes'),
+          NavigationDestination(
+            icon: Icon(Icons.list_alt_outlined),
+            selectedIcon: Icon(Icons.list_alt),
+            label: 'Mis reportes',
+          ),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Perfil'),
         ],
       ),
@@ -63,11 +71,14 @@ class _HomeTab extends StatelessWidget {
           height: 120,
           child: FilledButton(
             onPressed: () => context.push('/report', extra: false),
-            child: const Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.campaign, size: 40),
-              SizedBox(height: 8),
-              Text('Reportar un incidente', style: TextStyle(fontSize: 19)),
-            ]),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.campaign, size: 40),
+                SizedBox(height: 8),
+                Text('Reportar un incidente', style: TextStyle(fontSize: 19)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),

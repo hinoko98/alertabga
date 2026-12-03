@@ -42,7 +42,11 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     });
     try {
       final fix = await ref.read(locationServiceProvider).current();
-      _c.update((d) => d.copyWith(location: ReportLocation(lat: fix.lat, lon: fix.lon, accuracyM: fix.accuracyM, manual: false)));
+      _c.update(
+        (d) => d.copyWith(
+          location: ReportLocation(lat: fix.lat, lon: fix.lon, accuracyM: fix.accuracyM, manual: false),
+        ),
+      );
       _map.move(LatLng(fix.lat, fix.lon), 17);
     } on LocationFailure catch (f) {
       if (mounted) setState(() => _failure = f);
@@ -51,8 +55,11 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     }
   }
 
-  void _pick(LatLng p) =>
-      _c.update((d) => d.copyWith(location: ReportLocation(lat: p.latitude, lon: p.longitude, manual: true)));
+  void _pick(LatLng p) => _c.update(
+    (d) => d.copyWith(
+      location: ReportLocation(lat: p.latitude, lon: p.longitude, manual: true),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +81,9 @@ class _LocationStepState extends ConsumerState<LocationStep> {
                 ErrorBox(_failure!.message),
                 if (_failure!.canOpenSettings)
                   TextButton(
-                      onPressed: () => ref.read(locationServiceProvider).openSettings(),
-                      child: const Text('Abrir ajustes de ubicación')),
+                    onPressed: () => ref.read(locationServiceProvider).openSettings(),
+                    child: const Text('Abrir ajustes de ubicación'),
+                  ),
               ],
             ],
           ),
@@ -91,17 +99,27 @@ class _LocationStepState extends ConsumerState<LocationStep> {
                   onTap: (_, p) => _pick(p),
                 ),
                 children: [
-                  TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: osmUserAgent),
+                  TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: osmUserAgent,
+                  ),
                   if (point != null)
-                    MarkerLayer(markers: [
-                      Marker(
-                        point: point,
-                        width: 48,
-                        height: 48,
-                        alignment: Alignment.topCenter,
-                        child: const Icon(Icons.location_pin, size: 48, color: BrandColors.danger, semanticLabel: 'Lugar del hecho'),
-                      ),
-                    ]),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: point,
+                          width: 48,
+                          height: 48,
+                          alignment: Alignment.topCenter,
+                          child: const Icon(
+                            Icons.location_pin,
+                            size: 48,
+                            color: BrandColors.danger,
+                            semanticLabel: 'Lugar del hecho',
+                          ),
+                        ),
+                      ],
+                    ),
                   const RichAttributionWidget(attributions: [TextSourceAttribution('© OpenStreetMap')]),
                 ],
               ),
@@ -125,16 +143,18 @@ class _LocationStepState extends ConsumerState<LocationStep> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
               children: [
-                Icon(outside ? Icons.wrong_location_outlined : Icons.check_circle_outline,
-                    color: outside ? BrandColors.danger : BrandColors.success),
+                Icon(
+                  outside ? Icons.wrong_location_outlined : Icons.check_circle_outline,
+                  color: outside ? BrandColors.danger : BrandColors.success,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     outside
                         ? 'Fuera de ${scope.name}: no se puede enviar.'
                         : loc.manual
-                            ? 'Ubicación marcada en el mapa'
-                            : 'Ubicación GPS (precisión ±${loc.accuracyM?.round() ?? '?'} m)',
+                        ? 'Ubicación marcada en el mapa'
+                        : 'Ubicación GPS (precisión ±${loc.accuracyM?.round() ?? '?'} m)',
                   ),
                 ),
               ],

@@ -52,10 +52,14 @@ class ReportFlowScreen extends ConsumerWidget {
             preferredSize: const Size.fromHeight(34),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Row(children: [
-                Text('Paso ${step.index + 1} de ${ReportStep.values.length} · ${_titles[step]}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-              ]),
+              child: Row(
+                children: [
+                  Text(
+                    'Paso ${step.index + 1} de ${ReportStep.values.length} · ${_titles[step]}',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -63,7 +67,8 @@ class ReportFlowScreen extends ConsumerWidget {
           children: [
             LinearProgressIndicator(value: (step.index + 1) / ReportStep.values.length, minHeight: 4),
             Expanded(child: body),
-            if (s.error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: ErrorBox(s.error!)),
+            if (s.error != null)
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: ErrorBox(s.error!)),
             SafeArea(
               top: false,
               child: Padding(

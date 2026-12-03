@@ -16,12 +16,16 @@ class TrackingRepository {
   Future<ReportDetail> track(String radicado, String token) => _api.track(radicado, token);
 }
 
-final trackingRepositoryProvider = Provider<TrackingRepository>((ref) => TrackingRepository(ref.watch(apiClientProvider)));
+final trackingRepositoryProvider = Provider<TrackingRepository>(
+  (ref) => TrackingRepository(ref.watch(apiClientProvider)),
+);
 
 /// Intervalo de actualización automática mientras la pantalla de seguimiento está abierta.
 const trackingPollInterval = Duration(seconds: 30);
 
-final myReportsProvider = FutureProvider.autoDispose<List<ReportSummary>>((ref) => ref.watch(trackingRepositoryProvider).mine());
+final myReportsProvider = FutureProvider.autoDispose<List<ReportSummary>>(
+  (ref) => ref.watch(trackingRepositoryProvider).mine(),
+);
 
 /// Programa una recarga periódica del proveedor mientras alguien lo escuche.
 void _poll(Ref ref) {

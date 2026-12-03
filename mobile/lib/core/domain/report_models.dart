@@ -9,11 +9,11 @@ class Category {
   final String icon;
 
   factory Category.fromJson(Map<String, dynamic> j) => Category(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        description: (j['description'] as String?) ?? '',
-        icon: (j['icon'] as String?) ?? '',
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    description: (j['description'] as String?) ?? '',
+    icon: (j['icon'] as String?) ?? '',
+  );
 }
 
 class ReportCreated {
@@ -32,12 +32,12 @@ class ReportCreated {
   final String? trackingToken;
 
   factory ReportCreated.fromJson(Map<String, dynamic> j) => ReportCreated(
-        id: j['id'] as String,
-        radicado: j['radicado'] as String,
-        receivedAt: DateTime.parse(j['received_at'] as String),
-        outOfScope: (j['out_of_scope'] as bool?) ?? false,
-        trackingToken: j['tracking_token'] as String?,
-      );
+    id: j['id'] as String,
+    radicado: j['radicado'] as String,
+    receivedAt: DateTime.parse(j['received_at'] as String),
+    outOfScope: (j['out_of_scope'] as bool?) ?? false,
+    trackingToken: j['tracking_token'] as String?,
+  );
 }
 
 class ReportSummary {
@@ -49,11 +49,11 @@ class ReportSummary {
   final DateTime receivedAt;
 
   factory ReportSummary.fromJson(Map<String, dynamic> j) => ReportSummary(
-        radicado: j['radicado'] as String,
-        category: j['category'] as String,
-        status: IncidentStatus.fromCode(j['status'] as String?),
-        receivedAt: DateTime.parse(j['received_at'] as String),
-      );
+    radicado: j['radicado'] as String,
+    category: j['category'] as String,
+    status: IncidentStatus.fromCode(j['status'] as String?),
+    receivedAt: DateTime.parse(j['received_at'] as String),
+  );
 }
 
 enum TimelineKind { status, message }
@@ -67,11 +67,11 @@ class TimelineEntry {
   final String? text;
 
   factory TimelineEntry.fromJson(Map<String, dynamic> j) => TimelineEntry(
-        at: DateTime.parse(j['at'] as String),
-        kind: j['kind'] == 'mensaje' ? TimelineKind.message : TimelineKind.status,
-        status: j['status'] == null ? null : IncidentStatus.fromCode(j['status'] as String),
-        text: j['text'] as String?,
-      );
+    at: DateTime.parse(j['at'] as String),
+    kind: j['kind'] == 'mensaje' ? TimelineKind.message : TimelineKind.status,
+    status: j['status'] == null ? null : IncidentStatus.fromCode(j['status'] as String),
+    text: j['text'] as String?,
+  );
 }
 
 class ReportDetail {
@@ -102,20 +102,18 @@ class ReportDetail {
   final List<TimelineEntry> timeline;
 
   factory ReportDetail.fromJson(Map<String, dynamic> j) => ReportDetail(
-        id: j['id'] as String,
-        radicado: j['radicado'] as String,
-        category: j['category'] as String,
-        status: IncidentStatus.fromCode(j['status'] as String?),
-        description: j['description'] as String,
-        occurredAt: DateTime.parse(j['occurred_at'] as String),
-        receivedAt: DateTime.parse(j['received_at'] as String),
-        addressText: j['address_text'] as String?,
-        outOfScope: (j['out_of_scope'] as bool?) ?? false,
-        evidenceCount: (j['evidence_count'] as num?)?.toInt() ?? 0,
-        timeline: [
-          for (final e in (j['timeline'] as List? ?? const [])) TimelineEntry.fromJson(e as Map<String, dynamic>),
-        ],
-      );
+    id: j['id'] as String,
+    radicado: j['radicado'] as String,
+    category: j['category'] as String,
+    status: IncidentStatus.fromCode(j['status'] as String?),
+    description: j['description'] as String,
+    occurredAt: DateTime.parse(j['occurred_at'] as String),
+    receivedAt: DateTime.parse(j['received_at'] as String),
+    addressText: j['address_text'] as String?,
+    outOfScope: (j['out_of_scope'] as bool?) ?? false,
+    evidenceCount: (j['evidence_count'] as num?)?.toInt() ?? 0,
+    timeline: [for (final e in (j['timeline'] as List? ?? const [])) TimelineEntry.fromJson(e as Map<String, dynamic>)],
+  );
 }
 
 class PresignedUpload {
@@ -126,8 +124,8 @@ class PresignedUpload {
   final Map<String, String> headers;
 
   factory PresignedUpload.fromJson(Map<String, dynamic> j) => PresignedUpload(
-        evidenceId: j['evidence_id'] as String,
-        uploadUrl: j['upload_url'] as String,
-        headers: (j['headers'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
-      );
+    evidenceId: j['evidence_id'] as String,
+    uploadUrl: j['upload_url'] as String,
+    headers: (j['headers'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v')),
+  );
 }

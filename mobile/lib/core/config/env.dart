@@ -11,8 +11,7 @@ class Env {
 
   static const localEmulatorApi = 'http://10.0.2.2:8000/api/py';
 
-  static const apiBaseUrl =
-      String.fromEnvironment('API_BASE_URL', defaultValue: kReleaseMode ? '' : localEmulatorApi);
+  static const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: kReleaseMode ? '' : localEmulatorApi);
 
   /// Claves obligatorias que faltan (vacío = configuración completa).
   static List<String> missing({String api = apiBaseUrl}) => [if (api.isEmpty) 'API_BASE_URL'];

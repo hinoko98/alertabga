@@ -27,7 +27,8 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
       if (file == null) return;
       final bytes = await file.readAsBytes();
       final mime = file.mimeType ?? mimeForPath(file.name) ?? mimeForPath(file.path) ?? 'image/jpeg';
-      ref.read(reportControllerProvider(widget.anonymous).notifier)
+      ref
+          .read(reportControllerProvider(widget.anonymous).notifier)
           .addPhoto(PhotoAttachment(name: file.name, mime: mime, bytes: bytes));
     } catch (_) {
       if (mounted) {
@@ -70,7 +71,10 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
           ),
         ),
         const SizedBox(height: 16),
-        Text('${photos.length} de $maxPhotos fotos · máximo 5 MB cada una', style: const TextStyle(color: BrandColors.slate500)),
+        Text(
+          '${photos.length} de $maxPhotos fotos · máximo 5 MB cada una',
+          style: const TextStyle(color: BrandColors.slate500),
+        ),
         const SizedBox(height: 12),
         if (photos.isNotEmpty)
           GridView.count(
@@ -84,7 +88,10 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
                 Stack(
                   fit: StackFit.expand,
                   children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(photos[i].bytes, fit: BoxFit.cover)),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.memory(photos[i].bytes, fit: BoxFit.cover),
+                    ),
                     Positioned(
                       right: 2,
                       top: 2,
@@ -112,8 +119,10 @@ class _PhotosStepState extends ConsumerState<PhotosStep> {
           label: const Text('Elegir de la galería'),
         ),
         const SizedBox(height: 12),
-        const Text('Las fotos se guardan de forma privada: solo las ve el personal autorizado.',
-            style: TextStyle(color: BrandColors.slate500)),
+        const Text(
+          'Las fotos se guardan de forma privada: solo las ve el personal autorizado.',
+          style: TextStyle(color: BrandColors.slate500),
+        ),
       ],
     );
   }

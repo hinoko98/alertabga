@@ -20,11 +20,17 @@ class StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: status.color.withValues(alpha: 0.4)),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(status.icon, size: 16, color: status.color),
-        const SizedBox(width: 6),
-        Text(status.label, style: TextStyle(color: status.color, fontWeight: FontWeight.w700)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(status.icon, size: 16, color: status.color),
+          const SizedBox(width: 6),
+          Text(
+            status.label,
+            style: TextStyle(color: status.color, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -56,13 +62,15 @@ class StatusProgress extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(labels[i],
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: i == status.step ? FontWeight.w800 : FontWeight.w400,
-                          color: i <= status.step ? BrandColors.navy900 : BrandColors.slate500,
-                        )),
+                    Text(
+                      labels[i],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: i == status.step ? FontWeight.w800 : FontWeight.w400,
+                        color: i <= status.step ? BrandColors.navy900 : BrandColors.slate500,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -94,11 +102,15 @@ class StatusTimeline extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: e.kind == TimelineKind.message ? const Color(0xFFE0F2FE) : (e.status?.color ?? BrandColors.slate500).withValues(alpha: 0.12),
+                  backgroundColor: e.kind == TimelineKind.message
+                      ? const Color(0xFFE0F2FE)
+                      : (e.status?.color ?? BrandColors.slate500).withValues(alpha: 0.12),
                   child: Icon(
                     e.kind == TimelineKind.message ? Icons.forum_outlined : (e.status?.icon ?? Icons.circle_outlined),
                     size: 18,
-                    color: e.kind == TimelineKind.message ? const Color(0xFF0369A1) : (e.status?.color ?? BrandColors.slate500),
+                    color: e.kind == TimelineKind.message
+                        ? const Color(0xFF0369A1)
+                        : (e.status?.color ?? BrandColors.slate500),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -107,11 +119,17 @@ class StatusTimeline extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        e.kind == TimelineKind.message ? 'Mensaje de la institución' : 'Estado: ${e.status?.label ?? '—'}',
+                        e.kind == TimelineKind.message
+                            ? 'Mensaje de la institución'
+                            : 'Estado: ${e.status?.label ?? '—'}',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      if (e.text != null && e.text!.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(e.text!)),
-                      Text(fmt.format(e.at.toLocal()), style: const TextStyle(fontSize: 12, color: BrandColors.slate500)),
+                      if (e.text != null && e.text!.isNotEmpty)
+                        Padding(padding: const EdgeInsets.only(top: 2), child: Text(e.text!)),
+                      Text(
+                        fmt.format(e.at.toLocal()),
+                        style: const TextStyle(fontSize: 12, color: BrandColors.slate500),
+                      ),
                     ],
                   ),
                 ),

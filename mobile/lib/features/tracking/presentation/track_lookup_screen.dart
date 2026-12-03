@@ -44,7 +44,10 @@ class _TrackLookupScreenState extends ConsumerState<TrackLookupScreen> {
             data: (list) => list.isEmpty
                 ? const <Widget>[]
                 : [
-                    const Text('Guardados en este teléfono', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const Text(
+                      'Guardados en este teléfono',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    ),
                     const SizedBox(height: 8),
                     for (final r in list)
                       Card(
@@ -70,7 +73,11 @@ class _TrackLookupScreenState extends ConsumerState<TrackLookupScreen> {
                 TextFormField(
                   controller: _radicado,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(labelText: 'Radicado', hintText: 'BGA-2026-000123', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'Radicado',
+                    hintText: 'BGA-2026-000123',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) => RegExp(r'^BGA-\d{4}-\d{6,}$').hasMatch((v ?? '').trim().toUpperCase())
                       ? null
                       : 'Formato: BGA-AAAA-NNNNNN',
@@ -87,8 +94,10 @@ class _TrackLookupScreenState extends ConsumerState<TrackLookupScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Si tiene cuenta, sus reportes aparecen en “Mis reportes” sin necesidad de código.',
-              style: TextStyle(color: BrandColors.slate500)),
+          const Text(
+            'Si tiene cuenta, sus reportes aparecen en “Mis reportes” sin necesidad de código.',
+            style: TextStyle(color: BrandColors.slate500),
+          ),
         ],
       ),
     );

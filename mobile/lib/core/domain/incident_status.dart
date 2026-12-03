@@ -25,14 +25,13 @@ enum IncidentStatus {
   bool get isFinal => this == cerrado || this == noProcede;
 
   Color get color => switch (this) {
-        recibido => const Color(0xFF475569),
-        enRevision => const Color(0xFF0369A1),
-        asignado => const Color(0xFF7C3AED),
-        enAtencion => const Color(0xFFB45309),
-        cerrado => const Color(0xFF047857),
-        noProcede => const Color(0xFFB91C1C),
-      };
+    recibido => const Color(0xFF475569),
+    enRevision => const Color(0xFF0369A1),
+    asignado => const Color(0xFF7C3AED),
+    enAtencion => const Color(0xFFB45309),
+    cerrado => const Color(0xFF047857),
+    noProcede => const Color(0xFFB91C1C),
+  };
 
-  static IncidentStatus fromCode(String? code) =>
-      values.firstWhere((s) => s.code == code, orElse: () => recibido);
+  static IncidentStatus fromCode(String? code) => values.firstWhere((s) => s.code == code, orElse: () => recibido);
 }

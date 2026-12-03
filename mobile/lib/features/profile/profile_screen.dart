@@ -14,11 +14,11 @@ class Profile {
   final bool notify;
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
-        email: (j['email'] as String?) ?? '',
-        fullName: (j['full_name'] as String?) ?? '',
-        phone: (j['phone'] as String?) ?? '',
-        notify: (j['notify_status_changes'] as bool?) ?? false,
-      );
+    email: (j['email'] as String?) ?? '',
+    fullName: (j['full_name'] as String?) ?? '',
+    phone: (j['phone'] as String?) ?? '',
+    notify: (j['notify_status_changes'] as bool?) ?? false,
+  );
 }
 
 /// Perfil propio a través de la API (la cuenta vive en MongoDB; ADR 0003).
@@ -29,11 +29,13 @@ class ProfileRepository {
 
   Future<Profile> load() async => Profile.fromJson(await _api.account());
 
-  Future<Profile> save(Profile p) async => Profile.fromJson(await _api.updateAccount({
-        'full_name': p.fullName.trim(),
-        'phone': p.phone.trim().isEmpty ? null : p.phone.trim(),
-        'notify_status_changes': p.notify,
-      }));
+  Future<Profile> save(Profile p) async => Profile.fromJson(
+    await _api.updateAccount({
+      'full_name': p.fullName.trim(),
+      'phone': p.phone.trim().isEmpty ? null : p.phone.trim(),
+      'notify_status_changes': p.notify,
+    }),
+  );
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(ref.watch(apiClientProvider)));
@@ -48,10 +50,13 @@ class ProfileScreen extends ConsumerWidget {
     final async = ref.watch(profileProvider);
     return async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => ListView(padding: const EdgeInsets.all(16), children: [
-        const ErrorBox('No se pudo cargar el perfil.'),
-        TextButton(onPressed: () => ref.invalidate(profileProvider), child: const Text('Reintentar')),
-      ]),
+      error: (e, _) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const ErrorBox('No se pudo cargar el perfil.'),
+          TextButton(onPressed: () => ref.invalidate(profileProvider), child: const Text('Reintentar')),
+        ],
+      ),
       data: (p) => _ProfileForm(initial: p),
     );
   }
@@ -130,7 +135,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             title: const Text('Avisarme cuando cambie el estado de mis reportes'),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _busy ? null : _save, child: _busy ? const ButtonSpinner() : const Text('Guardar cambios')),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: _busy ? const ButtonSpinner() : const Text('Guardar cambios'),
+          ),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/server_config.dart';
 import '../../core/storage/secure_store.dart';
 import '../../core/auth/session_store.dart';
 import '../auth/data/auth_repository.dart';
@@ -14,8 +15,10 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('¿Borrar reportes anónimos guardados?'),
-        content: const Text('Se borran el radicado y el código de este teléfono. Los reportes siguen existiendo, '
-            'pero solo podrá consultarlos si tiene anotado el código.'),
+        content: const Text(
+          'Se borran el radicado y el código de este teléfono. Los reportes siguen existiendo, '
+          'pero solo podrá consultarlos si tiene anotado el código.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Borrar')),
@@ -64,6 +67,12 @@ class SettingsScreen extends ConsumerWidget {
             leading: const Icon(Icons.wifi_tethering),
             title: const Text('Estado de conexión'),
             onTap: () => context.push('/system'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.dns_outlined),
+            title: const Text('Servidor'),
+            subtitle: Text(ref.watch(apiBaseUrlProvider)),
+            onTap: () => context.push('/server'),
           ),
           ListTile(
             leading: const Icon(Icons.phone_in_talk_outlined),

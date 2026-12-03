@@ -39,8 +39,10 @@ void main() {
 
     test('fecha futura no permitida (tolerancia 5 min)', () {
       expect(valid.copyWith(occurredAt: now.add(const Duration(minutes: 4))).validate(now: now), isEmpty);
-      expect(valid.copyWith(occurredAt: now.add(const Duration(minutes: 10))).validate(now: now)[ReportStep.details],
-          contains('futura'));
+      expect(
+        valid.copyWith(occurredAt: now.add(const Duration(minutes: 10))).validate(now: now)[ReportStep.details],
+        contains('futura'),
+      );
     });
 
     test('ubicación fuera del municipio bloquea el envío', () {
@@ -101,9 +103,16 @@ void main() {
   group('ReportDetail.fromJson', () {
     test('parsea timeline con mensajes', () {
       final d = ReportDetail.fromJson({
-        'id': 'i', 'radicado': 'BGA-2026-000001', 'category': 'Hurto', 'status': 'ASIGNADO',
-        'description': 'desc', 'occurred_at': '2026-11-22T10:00:00+00:00', 'received_at': '2026-11-22T10:05:00+00:00',
-        'address_text': null, 'out_of_scope': false, 'evidence_count': 2,
+        'id': 'i',
+        'radicado': 'BGA-2026-000001',
+        'category': 'Hurto',
+        'status': 'ASIGNADO',
+        'description': 'desc',
+        'occurred_at': '2026-11-22T10:00:00+00:00',
+        'received_at': '2026-11-22T10:05:00+00:00',
+        'address_text': null,
+        'out_of_scope': false,
+        'evidence_count': 2,
         'timeline': [
           {'at': '2026-11-22T10:05:00+00:00', 'kind': 'estado', 'status': 'RECIBIDO', 'text': 'Reporte recibido'},
           {'at': '2026-11-22T11:00:00+00:00', 'kind': 'mensaje', 'status': null, 'text': 'Patrulla en camino'},

@@ -55,7 +55,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               TextFormField(
                 controller: _email,
-                decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.email_outlined)),
+                decoration: const InputDecoration(
+                  labelText: 'Correo electrónico',
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
@@ -66,7 +69,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => context.push('/forgot-password'), child: const Text('¿Olvidó su contraseña?')),
+                child: TextButton(
+                  onPressed: () => context.push('/forgot-password'),
+                  child: const Text('¿Olvidó su contraseña?'),
+                ),
               ),
               if (_error != null) ErrorBox(_error!),
               const SizedBox(height: 16),
@@ -75,7 +81,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: _busy ? const ButtonSpinner() : const Text('Ingresar'),
               ),
               const SizedBox(height: 12),
-              TextButton(onPressed: () => context.pushReplacement('/register'), child: const Text('¿No tiene cuenta? Créela aquí')),
+              TextButton(
+                onPressed: () => context.pushReplacement('/register'),
+                child: const Text('¿No tiene cuenta? Créela aquí'),
+              ),
             ],
           ),
         ),

@@ -22,11 +22,14 @@ class MyReportsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ListView(padding: const EdgeInsets.all(16), children: [ErrorBox(ApiError.from(e).message)]),
         data: (list) => list.isEmpty
-            ? ListView(padding: const EdgeInsets.all(32), children: const [
-                Icon(Icons.inbox_outlined, size: 56, color: BrandColors.slate500),
-                SizedBox(height: 12),
-                Text('Aún no tiene reportes.', textAlign: TextAlign.center),
-              ])
+            ? ListView(
+                padding: const EdgeInsets.all(32),
+                children: const [
+                  Icon(Icons.inbox_outlined, size: 56, color: BrandColors.slate500),
+                  SizedBox(height: 12),
+                  Text('Aún no tiene reportes.', textAlign: TextAlign.center),
+                ],
+              )
             : ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: list.length,

@@ -63,14 +63,15 @@ def filters(
     q: Annotated[str | None, Query(max_length=80)] = None,
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
-    days: Annotated[int | None, Query(ge=1, le=3650)] = None,
+    days: Annotated[int | None, Query(ge=1, le=7000)] = None,
+    origin: Annotated[str | None, Query(pattern="^(app|historico)$")] = None,
 ) -> Filters:
     statuses = [s for s in (status_ or "").split(",") if s] or None
     if statuses and any(s not in wf.STATUSES for s in statuses):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Estado no válido")
     if priority and priority not in wf.PRIORITIES:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Prioridad no válida")
-    return Filters(statuses, category_id, priority, assigned, q, date_from, date_to, days)
+    return Filters(statuses, category_id, priority, assigned, q, date_from, date_to, days, origin)
 
 
 F = Annotated[Filters, Depends(filters)]
@@ -126,8 +127,9 @@ def summary(user: Staff, svc: Svc) -> dict:
 
 
 @router.get("/stats")
-def stats(_: Manager, svc: Svc, days: int = Query(default=30, ge=1, le=3650)) -> dict:
-    return svc.stats(days)
+def stats(_: Manager, svc: Svc, days: int = Query(default=30, ge=0, le=7000),
+          origin: str | None = Query(default="app", pattern="^(app|historico|todos)$")) -> dict:
+    return svc.stats(days, None if origin == "todos" else origin)
 
 
 @router.get("/map")

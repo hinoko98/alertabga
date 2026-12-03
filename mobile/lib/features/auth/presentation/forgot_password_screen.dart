@@ -48,18 +48,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Future<void> _sendCode() => _run(() async {
-        await ref.read(authRepositoryProvider).sendPasswordReset(_email.text);
-        if (mounted) setState(() => _codeSent = true);
-      });
+    await ref.read(authRepositoryProvider).sendPasswordReset(_email.text);
+    if (mounted) setState(() => _codeSent = true);
+  });
 
   Future<void> _reset() => _run(() async {
-        await ref
-            .read(authRepositoryProvider)
-            .resetPassword(email: _email.text, code: _code.text, newPassword: _password.text);
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contraseña actualizada')));
-        context.go('/home');
-      });
+    await ref
+        .read(authRepositoryProvider)
+        .resetPassword(email: _email.text, code: _code.text, newPassword: _password.text);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contraseña actualizada')));
+    context.go('/home');
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -70,14 +70,19 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_codeSent
-                ? 'Si el correo está registrado, le enviamos un código de 6 dígitos. Vence en 15 minutos.'
-                : 'Ingrese el correo de su cuenta y le enviaremos un código para crear una contraseña nueva.'),
+            Text(
+              _codeSent
+                  ? 'Si el correo está registrado, le enviamos un código de 6 dígitos. Vence en 15 minutos.'
+                  : 'Ingrese el correo de su cuenta y le enviaremos un código para crear una contraseña nueva.',
+            ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _email,
               enabled: !_codeSent,
-              decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.email_outlined)),
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                prefixIcon: Icon(Icons.email_outlined),
+              ),
               keyboardType: TextInputType.emailAddress,
               validator: validateEmail,
             ),
@@ -88,7 +93,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _code,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
-                decoration: const InputDecoration(labelText: 'Código de 6 dígitos', prefixIcon: Icon(Icons.pin_outlined)),
+                decoration: const InputDecoration(
+                  labelText: 'Código de 6 dígitos',
+                  prefixIcon: Icon(Icons.pin_outlined),
+                ),
                 validator: (v) => RegExp(r'^\d{6}$').hasMatch((v ?? '').trim()) ? null : 'Ingrese los 6 dígitos',
               ),
               const SizedBox(height: 8),

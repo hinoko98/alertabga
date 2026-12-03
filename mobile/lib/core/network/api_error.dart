@@ -20,7 +20,9 @@ class ApiError implements Exception {
         case DioExceptionType.receiveTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.connectionError:
-          return const ApiError('No hay conexión con el servidor. Revise su internet e intente de nuevo.');
+          return const ApiError(
+            'No hay conexión con el servidor. Revise su internet o la dirección en «Servidor y conexión».',
+          );
         default:
           break;
       }

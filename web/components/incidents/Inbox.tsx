@@ -8,8 +8,10 @@ import { btn, Empty, ErrorBox, field, PriorityBadge, Skeleton, StatusBadge } fro
 import { download, useApi } from "@/lib/api";
 import {
   fmtDateTime,
+  fmtDay,
   fmtNumber,
   PRIORITIES,
+  SOURCE_LABEL,
   PRIORITY_LABEL,
   STATUSES,
   STATUS_LABEL,
@@ -27,7 +29,7 @@ const TABS = [
   { id: "todos", label: "Todos", params: {} },
 ] as const;
 
-const FILTER_KEYS = ["status", "assigned", "category_id", "priority", "q", "from", "to"] as const;
+const FILTER_KEYS = ["status", "assigned", "category_id", "priority", "q", "from", "to", "origin"] as const;
 
 export function Inbox() {
   const staff = useStaff();
@@ -74,7 +76,7 @@ export function Inbox() {
     const want = t.params as Record<string, string>;
     const keys = ["status", "assigned"];
     return keys.every((k) => (effective.get(k) ?? "") === (want[k] ?? "")) &&
-      !["category_id", "priority", "q", "from", "to"].some((k) => sp.get(k));
+      !["category_id", "priority", "q", "from", "to", "origin"].some((k) => sp.get(k));
   })?.id;
 
   const page = Number(effective.get("page") ?? 1);
@@ -95,7 +97,7 @@ export function Inbox() {
         ))}
       </div>
 
-      <form className="grid gap-3 rounded-xl border border-line bg-surface p-4 md:grid-cols-6"
+      <form className="grid gap-3 rounded-xl border border-line bg-surface p-4 md:grid-cols-7"
         onSubmit={(e) => { e.preventDefault(); update({ q: q.trim() || null }); }}>
         <div className="md:col-span-2">
           <label htmlFor="q" className="sr-only">Buscar</label>
@@ -111,6 +113,12 @@ export function Inbox() {
           onChange={(e) => update({ category_id: e.target.value || null })}>
           <option value="">Todas las categorías</option>
           {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select aria-label="Origen" className={field} value={sp.get("origin") ?? ""}
+          onChange={(e) => update({ origin: e.target.value || null, ...(e.target.value === "historico" ? { status: null } : {}) })}>
+          <option value="">Todo origen</option>
+          <option value="app">Reportes de la app</option>
+          <option value="historico">Histórico oficial 2010–2021</option>
         </select>
         <select aria-label="Prioridad" className={field} value={sp.get("priority") ?? ""}
           onChange={(e) => update({ priority: e.target.value || null })}>
@@ -171,17 +179,24 @@ export function Inbox() {
                           {r.radicado}
                         </Link>
                         {r.demo && <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600" title="Dato de demostración, no viene de la app">DEMO</span>}
-                        {r.out_of_scope && <span className="ml-2 rounded bg-alert/15 px-1.5 py-0.5 text-[10px] font-bold text-alert">FUERA DE ÁMBITO</span>}
+                        {r.historical && r.lat === null && <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600" title="La fuente no trae coordenadas válidas">SIN UBICACIÓN</span>}
+                        {r.out_of_scope && !r.historical && <span className="ml-2 rounded bg-alert/15 px-1.5 py-0.5 text-[10px] font-bold text-alert">FUERA DE ÁMBITO</span>}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="block text-ink">{timeAgo(r.received_at)}</span>
-                        <span className="text-xs text-muted">{fmtDateTime(r.received_at)}</span>
+                        {r.historical ? (
+                          <span className="block text-ink">{fmtDay(r.received_at.slice(0, 10))} {r.received_at.slice(0, 4)}</span>
+                        ) : (
+                          <>
+                            <span className="block text-ink">{timeAgo(r.received_at)}</span>
+                            <span className="text-xs text-muted">{fmtDateTime(r.received_at)}</span>
+                          </>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-ink">{r.category}</td>
                       <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
                       <td className="px-4 py-3"><PriorityBadge priority={r.priority} /></td>
-                      <td className="px-4 py-3 text-ink">{r.assigned_name ?? <span className="text-muted">Sin asignar</span>}</td>
-                      <td className="px-4 py-3 text-xs text-muted">{r.demo ? "Demostración" : r.source === "APP_ANONIMO" ? "App · anónimo" : "App · con cuenta"}</td>
+                      <td className="px-4 py-3 text-ink">{r.assigned_name ?? <span className="text-muted">{r.historical ? "—" : "Sin asignar"}</span>}</td>
+                      <td className="px-4 py-3 text-xs text-muted">{r.demo ? "Demostración" : SOURCE_LABEL[r.source] ?? r.source}</td>
                     </tr>
                   ))}
                 </tbody>

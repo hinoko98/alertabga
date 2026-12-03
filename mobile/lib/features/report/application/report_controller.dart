@@ -25,14 +25,13 @@ class ReportFormState {
     bool? submitting,
     String? Function()? error,
     SubmitResult? result,
-  }) =>
-      ReportFormState(
-        draft: draft ?? this.draft,
-        step: step ?? this.step,
-        submitting: submitting ?? this.submitting,
-        error: error != null ? error() : this.error,
-        result: result ?? this.result,
-      );
+  }) => ReportFormState(
+    draft: draft ?? this.draft,
+    step: step ?? this.step,
+    submitting: submitting ?? this.submitting,
+    error: error != null ? error() : this.error,
+    result: result ?? this.result,
+  );
 
   /// El botón de envío solo se habilita con un borrador válido y sin envío en curso.
   bool get canSubmit => !submitting && result == null && draft.validate().isEmpty;
@@ -85,8 +84,7 @@ class ReportController extends Notifier<ReportFormState> {
     update((d) => d.copyWith(photos: [...d.photos, p]));
   }
 
-  void removePhoto(int index) =>
-      update((d) => d.copyWith(photos: [...d.photos]..removeAt(index)));
+  void removePhoto(int index) => update((d) => d.copyWith(photos: [...d.photos]..removeAt(index)));
 
   Future<SubmitResult?> submit() async {
     if (state.submitting || state.result != null) return null; // evita doble envío por doble toque
@@ -108,5 +106,6 @@ class ReportController extends Notifier<ReportFormState> {
   }
 }
 
-final reportControllerProvider =
-    NotifierProvider.autoDispose.family<ReportController, ReportFormState, bool>(ReportController.new);
+final reportControllerProvider = NotifierProvider.autoDispose.family<ReportController, ReportFormState, bool>(
+  ReportController.new,
+);

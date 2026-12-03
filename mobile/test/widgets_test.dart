@@ -10,7 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-Widget app(Widget child) => ProviderScope(child: MaterialApp(theme: AppTheme.light(), home: child));
+Widget app(Widget child) => ProviderScope(
+  child: MaterialApp(theme: AppTheme.light(), home: child),
+);
 
 void main() {
   setUpAll(() => initializeDateFormatting('es_CO'));
@@ -53,12 +55,27 @@ void main() {
   });
 
   testWidgets('StatusTimeline muestra mensajes institucionales y estados, lo reciente arriba', (t) async {
-    await t.pumpWidget(app(Scaffold(
-      body: StatusTimeline(entries: [
-        TimelineEntry(at: DateTime.utc(2026, 11, 22, 10), kind: TimelineKind.status, status: IncidentStatus.recibido, text: 'Reporte recibido'),
-        TimelineEntry(at: DateTime.utc(2026, 11, 22, 11), kind: TimelineKind.message, text: 'Una patrulla verificó el sector'),
-      ]),
-    )));
+    await t.pumpWidget(
+      app(
+        Scaffold(
+          body: StatusTimeline(
+            entries: [
+              TimelineEntry(
+                at: DateTime.utc(2026, 11, 22, 10),
+                kind: TimelineKind.status,
+                status: IncidentStatus.recibido,
+                text: 'Reporte recibido',
+              ),
+              TimelineEntry(
+                at: DateTime.utc(2026, 11, 22, 11),
+                kind: TimelineKind.message,
+                text: 'Una patrulla verificó el sector',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     expect(find.text('Mensaje de la institución'), findsOneWidget);
     expect(find.text('Una patrulla verificó el sector'), findsOneWidget);
     expect(find.text('Estado: Recibido'), findsOneWidget);
@@ -68,7 +85,13 @@ void main() {
   });
 
   testWidgets('StatusChip y StatusProgress muestran texto, no solo color', (t) async {
-    await t.pumpWidget(app(const Scaffold(body: Column(children: [StatusChip(IncidentStatus.enAtencion), StatusProgress(IncidentStatus.enAtencion)]))));
+    await t.pumpWidget(
+      app(
+        const Scaffold(
+          body: Column(children: [StatusChip(IncidentStatus.enAtencion), StatusProgress(IncidentStatus.enAtencion)]),
+        ),
+      ),
+    );
     expect(find.text('En atención'), findsWidgets);
     expect(find.byIcon(IncidentStatus.enAtencion.icon), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('paso 4 de 5')), findsOneWidget);

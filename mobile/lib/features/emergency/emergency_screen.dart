@@ -54,10 +54,16 @@ class EmergencyScreen extends StatelessWidget {
           for (final l in emergencyLines.skip(1))
             Card(
               child: ListTile(
-                leading: CircleAvatar(child: Text(l.number, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
+                leading: CircleAvatar(
+                  child: Text(l.number, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                ),
                 title: Text(l.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(l.description),
-                trailing: IconButton(tooltip: 'Llamar al ${l.number}', icon: const Icon(Icons.phone), onPressed: () => _call(context, l.number)),
+                trailing: IconButton(
+                  tooltip: 'Llamar al ${l.number}',
+                  icon: const Icon(Icons.phone),
+                  onPressed: () => _call(context, l.number),
+                ),
               ),
             ),
         ],

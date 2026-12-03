@@ -83,8 +83,8 @@ class _StatusTile extends StatelessWidget {
     final (icon, color, label) = failed
         ? (Icons.error_outline, BrandColors.danger, 'Con fallas')
         : ok
-            ? (Icons.check_circle_outline, BrandColors.success, 'Operativo')
-            : (Icons.hourglass_empty, BrandColors.slate500, 'Verificando');
+        ? (Icons.check_circle_outline, BrandColors.success, 'Operativo')
+        : (Icons.hourglass_empty, BrandColors.slate500, 'Verificando');
     return Card(
       child: ListTile(
         leading: Icon(icon, color: color, semanticLabel: label),

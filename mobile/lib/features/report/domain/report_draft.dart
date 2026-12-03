@@ -65,21 +65,17 @@ class ReportDraft {
     String? addressText,
     DateTime? occurredAt,
     List<PhotoAttachment>? photos,
-  }) =>
-      ReportDraft(
-        category: category ?? this.category,
-        location: location ?? this.location,
-        description: description ?? this.description,
-        additionalInfo: additionalInfo ?? this.additionalInfo,
-        addressText: addressText ?? this.addressText,
-        occurredAt: occurredAt ?? this.occurredAt,
-        photos: photos ?? this.photos,
-      );
+  }) => ReportDraft(
+    category: category ?? this.category,
+    location: location ?? this.location,
+    description: description ?? this.description,
+    additionalInfo: additionalInfo ?? this.additionalInfo,
+    addressText: addressText ?? this.addressText,
+    occurredAt: occurredAt ?? this.occurredAt,
+    photos: photos ?? this.photos,
+  );
 
-  Map<ReportStep, String> validate({
-    TerritorialScope scope = TerritorialScope.bucaramanga,
-    DateTime? now,
-  }) {
+  Map<ReportStep, String> validate({TerritorialScope scope = TerritorialScope.bucaramanga, DateTime? now}) {
     final errors = <ReportStep, String>{};
     final n = now ?? DateTime.now();
     if (category == null) errors[ReportStep.category] = 'Seleccione el tipo de incidente.';
@@ -88,7 +84,8 @@ class ReportDraft {
     if (loc == null) {
       errors[ReportStep.location] = 'Indique dónde ocurrió el hecho.';
     } else if (!scope.contains(loc.lat, loc.lon)) {
-      errors[ReportStep.location] = 'La ubicación está fuera de ${scope.name}. Solo se reciben reportes dentro del municipio.';
+      errors[ReportStep.location] =
+          'La ubicación está fuera de ${scope.name}. Solo se reciben reportes dentro del municipio.';
     }
 
     final desc = description.trim();

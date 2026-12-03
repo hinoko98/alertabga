@@ -30,10 +30,13 @@ class FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ResponseBody json(int status, Object body) =>
-    ResponseBody.fromString(jsonEncode(body), status, headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    });
+ResponseBody json(int status, Object body) => ResponseBody.fromString(
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 void main() {
   group('SessionStore', () {
@@ -91,9 +94,11 @@ void main() {
     });
 
     test('si la renovación falla, cierra la sesión y propaga 401', () async {
-      final adapter = FakeAdapter((o) => o.path.endsWith('/auth/refresh')
-          ? json(401, {'detail': 'Sesión vencida'})
-          : json(401, {'detail': 'No autenticado'}));
+      final adapter = FakeAdapter(
+        (o) => o.path.endsWith('/auth/refresh')
+            ? json(401, {'detail': 'Sesión vencida'})
+            : json(401, {'detail': 'No autenticado'}),
+      );
       final c = ApiClient.create(baseUrl: 'http://api.test/api/py', session: session);
       c.setHttpAdapter(adapter);
       await expectLater(c.account(), throwsA(isA<ApiError>().having((e) => e.statusCode, 'status', 401)));
@@ -101,10 +106,15 @@ void main() {
     });
 
     test('las solicitudes anónimas no llevan token', () async {
-      final adapter = FakeAdapter((o) => json(200, {
-            'id': 'i', 'radicado': 'BGA-2026-000001', 'received_at': '2026-11-22T10:00:00+00:00',
-            'out_of_scope': false, 'tracking_token': 't',
-          }));
+      final adapter = FakeAdapter(
+        (o) => json(200, {
+          'id': 'i',
+          'radicado': 'BGA-2026-000001',
+          'received_at': '2026-11-22T10:00:00+00:00',
+          'out_of_scope': false,
+          'tracking_token': 't',
+        }),
+      );
       final c = ApiClient.create(baseUrl: 'http://api.test/api/py', session: session);
       c.setHttpAdapter(adapter);
       await c.createReport({'x': 1}, anonymous: true);
@@ -116,8 +126,10 @@ void main() {
       final adapter = FakeAdapter((o) => json(429, {'detail': 'Ha enviado demasiados reportes. Intente más tarde.'}));
       final c = ApiClient.create(baseUrl: 'http://api.test/api/py', session: session);
       c.setHttpAdapter(adapter);
-      await expectLater(c.createReport({}, anonymous: true),
-          throwsA(isA<ApiError>().having((e) => e.message, 'msg', contains('demasiados reportes'))));
+      await expectLater(
+        c.createReport({}, anonymous: true),
+        throwsA(isA<ApiError>().having((e) => e.message, 'msg', contains('demasiados reportes'))),
+      );
     });
   });
 }

@@ -40,25 +40,30 @@ export const PRIORITY_COLOR: Record<Priority, string> = {
 export const SOURCE_LABEL: Record<string, string> = {
   APP_ANONIMO: "App · anónimo",
   APP_AUTENTICADO: "App · con cuenta",
+  HISTORICO_OFICIAL: "Histórico oficial",
 };
+
+/** Registro real de datos.gov.co/75fz-q98y cargado como incidente histórico (solo lectura). */
+export const HISTORIC_SOURCE = "HISTORICO_OFICIAL";
 
 export interface IncidentRow {
   radicado: string;
   category: string;
   category_id: string | null;
   status: Status;
-  priority: Priority;
+  priority: Priority | null;
   source: string;
   received_at: string;
   occurred_at: string | null;
   address_text: string | null;
-  lat: number;
-  lon: number;
+  lat: number | null;
+  lon: number | null;
   assigned_to: string | null;
   assigned_name: string | null;
   out_of_scope: boolean;
   /** Sembrado con scripts/sembrar_demo.py; no es un reporte real de la app. */
   demo?: boolean;
+  historical?: boolean;
 }
 
 export interface Page<T> {
@@ -93,6 +98,8 @@ export interface IncidentDetail extends IncidentRow {
   evidence: { id: string; mime_type: string; size_bytes: number; url: string | null }[];
   history: HistoryEntry[];
   permissions: { transitions: Status[]; can_take: boolean; can_assign: boolean; can_manage: boolean };
+  /** Todas las columnas originales del registro oficial (solo si `historical`). */
+  historico: Record<string, string | number | null> | null;
 }
 
 export interface Category {

@@ -27,10 +27,16 @@ class FakeReportRepository implements ReportRepository {
 }
 
 SubmitResult result() => SubmitResult(
-      report: ReportCreated(id: 'i', radicado: 'BGA-2026-000001', receivedAt: DateTime(2026), outOfScope: false, trackingToken: 't'),
-      photosSent: 0,
-      photosFailed: 0,
-    );
+  report: ReportCreated(
+    id: 'i',
+    radicado: 'BGA-2026-000001',
+    receivedAt: DateTime(2026),
+    outOfScope: false,
+    trackingToken: 't',
+  ),
+  photosSent: 0,
+  photosFailed: 0,
+);
 
 void main() {
   late FakeReportRepository repo;

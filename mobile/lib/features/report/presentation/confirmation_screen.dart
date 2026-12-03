@@ -35,13 +35,24 @@ class ConfirmationScreen extends StatelessWidget {
             children: [
               const Icon(Icons.check_circle, color: BrandColors.success, size: 72, semanticLabel: 'Enviado'),
               const SizedBox(height: 12),
-              Text('Recibimos su reporte', textAlign: TextAlign.center, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                'Recibimos su reporte',
+                textAlign: TextAlign.center,
+                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 24),
               Card(
                 child: ListTile(
                   title: const Text('Radicado'),
-                  subtitle: SelectableText(r.radicado, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1)),
-                  trailing: IconButton(tooltip: 'Copiar radicado', icon: const Icon(Icons.copy), onPressed: () => copy('Radicado', r.radicado)),
+                  subtitle: SelectableText(
+                    r.radicado,
+                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1),
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Copiar radicado',
+                    icon: const Icon(Icons.copy),
+                    onPressed: () => copy('Radicado', r.radicado),
+                  ),
                 ),
               ),
               if (token != null) ...[
@@ -49,12 +60,19 @@ class ConfirmationScreen extends StatelessWidget {
                   child: ListTile(
                     title: const Text('Código de seguimiento'),
                     subtitle: SelectableText(token, style: const TextStyle(fontFamily: 'monospace')),
-                    trailing: IconButton(tooltip: 'Copiar código', icon: const Icon(Icons.copy), onPressed: () => copy('Código', token)),
+                    trailing: IconButton(
+                      tooltip: 'Copiar código',
+                      icon: const Icon(Icons.copy),
+                      onPressed: () => copy('Código', token),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const InfoBox('Guarde el radicado y el código. Quedaron guardados en este teléfono, pero si lo pierde '
-                    'o borra la app no podremos recuperarlos: el reporte es anónimo.', icon: Icons.key),
+                const InfoBox(
+                  'Guarde el radicado y el código. Quedaron guardados en este teléfono, pero si lo pierde '
+                  'o borra la app no podremos recuperarlos: el reporte es anónimo.',
+                  icon: Icons.key,
+                ),
               ],
               if (result.photosFailed > 0) ...[
                 const SizedBox(height: 8),

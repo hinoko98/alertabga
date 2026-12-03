@@ -47,7 +47,11 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
       helpText: 'Fecha del hecho',
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(current), helpText: 'Hora del hecho');
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current),
+      helpText: 'Hora del hecho',
+    );
     if (time == null) return;
     var picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
     if (picked.isAfter(now)) picked = now;
@@ -56,7 +60,8 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
 
   @override
   Widget build(BuildContext context) {
-    final occurred = ref.watch(reportControllerProvider(widget.anonymous).select((s) => s.draft.occurredAt)) ?? DateTime.now();
+    final occurred =
+        ref.watch(reportControllerProvider(widget.anonymous).select((s) => s.draft.occurredAt)) ?? DateTime.now();
     final fmt = DateFormat("EEEE d 'de' MMMM, h:mm a", 'es_CO');
 
     return ListView(

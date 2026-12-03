@@ -27,14 +27,20 @@ class ReportRepository {
     final created = await _api.createReport(draft.toRequest(), anonymous: anonymous);
     final token = created.trackingToken;
     if (anonymous && token != null) {
-      await _anonStore.add(SavedAnonymousReport(radicado: created.radicado, token: token, createdAt: created.receivedAt));
+      await _anonStore.add(
+        SavedAnonymousReport(radicado: created.radicado, token: token, createdAt: created.receivedAt),
+      );
     }
     var sent = 0;
     var failed = 0;
     for (final photo in draft.photos) {
       try {
         final p = await _api.presignEvidence(
-            radicado: created.radicado, mime: photo.mime, size: photo.size, trackingToken: token);
+          radicado: created.radicado,
+          mime: photo.mime,
+          size: photo.size,
+          trackingToken: token,
+        );
         await _api.uploadEvidence(p, photo.bytes);
         final status = await _api.confirmEvidence(p.evidenceId, radicado: created.radicado, trackingToken: token);
         status == 'CONFIRMADA' ? sent++ : failed++;
@@ -47,6 +53,9 @@ class ReportRepository {
 }
 
 final reportRepositoryProvider = Provider<ReportRepository>(
-    (ref) => ReportRepository(ref.watch(apiClientProvider), ref.watch(anonymousReportsStoreProvider)));
+  (ref) => ReportRepository(ref.watch(apiClientProvider), ref.watch(anonymousReportsStoreProvider)),
+);
 
-final categoriesProvider = FutureProvider.autoDispose<List<Category>>((ref) => ref.watch(reportRepositoryProvider).categories());
+final categoriesProvider = FutureProvider.autoDispose<List<Category>>(
+  (ref) => ref.watch(reportRepositoryProvider).categories(),
+);

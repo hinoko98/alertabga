@@ -1,7 +1,7 @@
 """Pipeline completo: descarga oficial (SODA API) → Spark → MongoDB.
 
 Uso:
-    python -m alertabga_etl.pipeline --mongo-uri mongodb://127.0.0.1:27018 [--db alertabga] [--solo historico|oficial]
+    python -m alertabga_etl.pipeline --mongo-uri mongodb://127.0.0.1:27018 [--db alertabga] [--solo historico|oficial|incidentes]
 """
 
 import argparse
@@ -10,13 +10,13 @@ import sys
 from pathlib import Path
 
 import requests
-from pymongo import ASCENDING, GEOSPHERE, MongoClient
+from pymongo import ASCENDING, DESCENDING, GEOSPHERE, MongoClient
 from pyspark.sql import SparkSession
 
 from . import FUENTE_HISTORICO, FUENTE_OFICIAL
 from .agregaciones import agregar
-from .limpieza import limpiar_historico, limpiar_oficial
-from .mongo_sink import escribir_agregados, escribir_registros
+from .limpieza import limpiar_historico, limpiar_historico_incidentes, limpiar_oficial
+from .mongo_sink import escribir_agregados, escribir_incidentes_historicos, escribir_registros
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
 SODA = "https://www.datos.gov.co/resource/{id}.csv?$limit=1000000"
@@ -58,7 +58,15 @@ def correr_historico(spark: SparkSession, db) -> dict:
     db.historical_crimes.create_index([("location", GEOSPHERE)])
     db.historical_crimes.create_index([("anio", ASCENDING), ("barrio", ASCENDING)])
     return {"fuente": FUENTE_HISTORICO, "crudos": total, "validos": validos,
-            "pct_validos": round(100 * validos / total, 2) if total else 0, "registros": n_reg, "agregados": n_agg}
+            "pct_validos": round(100 * validos / total, 2) if total else 0, "registros": n_reg, "agregados": n_agg,
+            **correr_incidentes(crudo, db)}
+
+
+def correr_incidentes(crudo, db) -> dict:
+    """Todas las filas (con sus 19 columnas) como incidentes históricos del panel institucional."""
+    n = escribir_incidentes_historicos(db, limpiar_historico_incidentes(crudo), fuente=FUENTE_HISTORICO)
+    db.incidents.create_index([("source", ASCENDING), ("received_at", DESCENDING)])
+    return {"incidentes_historicos": n}
 
 
 def correr_oficial(spark: SparkSession, db) -> dict:
@@ -76,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="ETL AlertaBGA → MongoDB")
     ap.add_argument("--mongo-uri", default=os.environ.get("MONGODB_URI", "mongodb://127.0.0.1:27018"))
     ap.add_argument("--db", default=os.environ.get("MONGODB_DB", "alertabga"))
-    ap.add_argument("--solo", choices=["historico", "oficial"])
+    ap.add_argument("--solo", choices=["historico", "oficial", "incidentes"])
     args = ap.parse_args(argv)
 
     db = MongoClient(args.mongo_uri)[args.db]
@@ -84,6 +92,8 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.solo in (None, "historico"):
             print(correr_historico(spark, db))
+        if args.solo == "incidentes":
+            print(correr_incidentes(_leer_csv(spark, descargar("75fz-q98y")), db))
         if args.solo in (None, "oficial"):
             print(correr_oficial(spark, db))
     finally:

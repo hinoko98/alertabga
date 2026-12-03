@@ -18,7 +18,11 @@ class WelcomeScreen extends StatelessWidget {
           children: [
             const Center(child: BrandLogo(size: 96)),
             const SizedBox(height: 16),
-            Text('AlertaBGA', textAlign: TextAlign.center, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              'AlertaBGA',
+              textAlign: TextAlign.center,
+              style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 8),
             Text(
               'Reporte incidentes de seguridad en Bucaramanga y haga seguimiento a la respuesta institucional.',
@@ -54,6 +58,12 @@ class WelcomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             const EmergencyBanner(),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => context.push('/server'),
+              icon: const Icon(Icons.dns_outlined, size: 18),
+              label: const Text('Servidor y conexión'),
+            ),
           ],
         ),
       ),

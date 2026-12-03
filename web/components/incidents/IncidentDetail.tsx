@@ -242,7 +242,8 @@ export function IncidentDetail({ radicado }: { radicado: string }) {
           <StatusBadge status={d.status} />
           <PriorityBadge priority={d.priority} />
           {d.demo && <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-600">Dato de demostración</span>}
-          {d.out_of_scope && <span className="rounded bg-alert/15 px-2 py-0.5 text-xs font-bold text-alert">Fuera del ámbito territorial</span>}
+          {d.historical && <span className="rounded bg-navy-900 px-2 py-0.5 text-xs font-bold text-white">Registro histórico oficial · solo lectura</span>}
+          {d.out_of_scope && !d.historical && <span className="rounded bg-alert/15 px-2 py-0.5 text-xs font-bold text-alert">Fuera del ámbito territorial</span>}
         </div>
       </div>
 
@@ -252,25 +253,40 @@ export function IncidentDetail({ radicado }: { radicado: string }) {
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{d.description}</p>
             {d.additional_info && <p className="mt-3 whitespace-pre-line text-sm text-muted">{d.additional_info}</p>}
             <dl className="mt-4 divide-y divide-line border-t border-line">
-              <Row k="Ocurrió">{fmtDateTime(d.occurred_at)}</Row>
-              <Row k="Recibido">{fmtDateTime(d.received_at)} <span className="text-muted">({timeAgo(d.received_at)})</span></Row>
+              {d.historical ? (
+                <Row k="Fecha del hecho">{d.historico?.dia}/{d.historico?.mes}/{d.historico?.anio} · {String(d.historico?.dia_semana ?? "").toLowerCase()} <span className="text-muted">(la fuente no registra la hora)</span></Row>
+              ) : (
+                <>
+                  <Row k="Ocurrió">{fmtDateTime(d.occurred_at)}</Row>
+                  <Row k="Recibido">{fmtDateTime(d.received_at)} <span className="text-muted">({timeAgo(d.received_at)})</span></Row>
+                </>
+              )}
               {d.first_response_at && <Row k="Primera gestión">{fmtDateTime(d.first_response_at)}</Row>}
               {d.closed_at && <Row k="Cerrado">{fmtDateTime(d.closed_at)}</Row>}
               <Row k="Origen">{SOURCE_LABEL[d.source] ?? d.source}</Row>
               <Row k="Ubicación">
                 {d.address_text && <span className="block">{d.address_text}</span>}
-                <span className="font-mono text-xs">{d.lat.toFixed(5)}, {d.lon.toFixed(5)}</span>
-                <span className="text-muted"> · {d.location_manual ? "marcada en el mapa" : `GPS ±${Math.round(d.accuracy_m ?? 0)} m`}</span>
+                {d.lat !== null && d.lon !== null ? (
+                  <span className="font-mono text-xs">{d.lat.toFixed(5)}, {d.lon.toFixed(5)}</span>
+                ) : (
+                  <span className="text-xs text-muted">Sin coordenadas válidas en la fuente</span>
+                )}
+                {!d.historical && <span className="text-muted"> · {d.location_manual ? "marcada en el mapa" : `GPS ±${Math.round(d.accuracy_m ?? 0)} m`}</span>}
+                {d.historical && d.historico?.calidad_ubicacion === "INVERTIDA" && <span className="text-muted"> · latitud y longitud venían invertidas en la fuente</span>}
               </Row>
             </dl>
           </Card>
 
-          <Card title="Ubicación">
-            <IncidentMap center={[d.lat, d.lon]} zoom={16} height={300}
-              single={{ lat: d.lat, lon: d.lon, accuracy: d.location_manual ? null : d.accuracy_m, color: STATUS_COLOR[d.status] }} />
-          </Card>
+          {d.lat !== null && d.lon !== null && (
+            <Card title="Ubicación">
+              <IncidentMap center={[d.lat, d.lon]} zoom={16} height={300}
+                single={{ lat: d.lat, lon: d.lon, accuracy: d.location_manual ? null : d.accuracy_m, color: STATUS_COLOR[d.status] }} />
+            </Card>
+          )}
 
-          <Card title={`Fotos (${d.evidence.length})`}>
+          {d.historical && d.historico && <HistoricRecord h={d.historico} />}
+
+          {!d.historical && <Card title={`Fotos (${d.evidence.length})`}>
             {d.evidence.length === 0 ? (
               <p className="text-sm text-muted">El ciudadano no adjuntó fotos.</p>
             ) : (
@@ -297,14 +313,21 @@ export function IncidentDetail({ radicado }: { radicado: string }) {
                 )}
               </div>
             )}
-          </Card>
+          </Card>}
 
-          <Card title="Historial completo">
+          {!d.historical && <Card title="Historial completo">
             <Timeline items={d.history} />
-          </Card>
+          </Card>}
         </div>
 
         <div className="space-y-5">
+          {d.historical ? (
+            <Card title="Registro oficial">
+              <p className="text-sm text-ink">Delito registrado por las autoridades y publicado en datos abiertos. Se usa como referencia
+                para el análisis territorial; no se gestiona ni se notifica a nadie.</p>
+              <p className="mt-3 text-xs text-muted">Fuente: {String(d.historico?.fuente ?? "datos.gov.co/75fz-q98y")} · registro n.º {String(d.historico?.orden ?? "")}</p>
+            </Card>
+          ) : (<>
           <Card title="Gestión">
             <div className="space-y-5">
               <AssignBox d={d} reload={reload} />
@@ -343,8 +366,32 @@ export function IncidentDetail({ radicado }: { radicado: string }) {
             )}
             <p className="mt-3 text-[11px] text-muted">Datos personales protegidos (Ley 1581 de 2012). Cada consulta queda en la auditoría.</p>
           </Card>
+          </>)}
         </div>
       </div>
     </div>
+  );
+}
+
+const HISTORIC_FIELDS: [string, string][] = [
+  ["conducta", "Conducta"], ["descripcion_conducta", "Descripción"], ["clasificacion", "Clasificación"],
+  ["armas_medios", "Armas o medios"], ["barrio", "Barrio"], ["comuna", "Comuna"], ["zona", "Zona"],
+  ["movil_agresor", "Móvil del agresor"], ["movil_victima", "Móvil de la víctima"], ["genero", "Género de la víctima"],
+  ["curso_de_vida", "Curso de vida"], ["estado_civil", "Estado civil"], ["latitud_original", "Latitud (original)"],
+  ["longitud_original", "Longitud (original)"],
+];
+
+function HistoricRecord({ h }: { h: Record<string, string | number | null> }) {
+  return (
+    <Card title="Datos del registro oficial (todas las columnas de la fuente)">
+      <dl className="grid gap-x-6 sm:grid-cols-2">
+        {HISTORIC_FIELDS.map(([k, t]) => (
+          <div key={k} className="flex justify-between gap-3 border-b border-line py-2 text-sm">
+            <dt className="text-muted">{t}</dt>
+            <dd className="text-right font-medium text-ink">{h[k] === null || h[k] === undefined || h[k] === "" ? "—" : String(h[k])}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }
